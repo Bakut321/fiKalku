@@ -1,172 +1,184 @@
-const display = document.getElementById("display");
-const expressionDisplay = document.getElementById("expression");
-const keypad = document.getElementById("keypad");
-const themeToggle = document.getElementById("themeToggle");
+const currentDisplay = document.getElementById("current");
+const previousDisplay = document.getElementById("previous");
+const operatorButtons = document.querySelectorAll("[data-operator]");
 
-let expression = "";
-let justEvaluated = false;
+let currentValue = "0";
+let previousValue = null;
+let operator = null;
+let shouldResetDisplay = false;
+
+function formatNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return String(value);
+  return new Intl.NumberFormat("id-ID", {
+    maximumFractionDigits: 10
+  }).format(number);
+}
 
 function updateDisplay() {
-  display.textContent = expression || "0";
-  expressionDisplay.textContent = "";
-}
-
-function addValue(value) {
-  const operators = ["+", "-", "*", "/"];
-
-  if (justEvaluated && !operators.includes(value)) {
-    expression = "";
-  }
-  justEvaluated = false;
-
-  if (operators.includes(value)) {
-    if (!expression) {
-      if (value === "-") expression = "-";
-      updateDisplay();
-      return;
-    }
-    const last = expression.slice(-1);
-    if (operators.includes(last)) {
-      expression = expression.slice(0, -1) + value;
-    } else {
-      expression += value;
-    }
+  currentDisplay.textContent = currentValue;
+  if (previousValue !== null && operator) {
+    previousDisplay.textContent = `${formatNumber(previousValue)} ${operator}`;
   } else {
-    expression += value;
+    previousDisplay.textContent = "";
+  }
+
+  operatorButtons.forEach(button => {
+    button.classList.toggle("selected", button.dataset.operator === operator);
+  });
+}
+
+function inputNumber(number) {
+  if (currentValue === "Error" || shouldResetDisplay) {
+    currentValue = number;
+    shouldResetDisplay = false;
+  } else if (currentValue === "0") {
+    currentValue = number;
+  } else if (currentValue.replace("-", "").length < 15) {
+    currentValue += number;
   }
   updateDisplay();
 }
 
-function addDecimal() {
-  if (justEvaluated) expression = "";
-  justEvaluated = false;
-
-  const currentNumber = expression.split(/[+\-*/]/).pop();
-  if (!currentNumber.includes(".")) {
-    expression += currentNumber === "" ? "0." : ".";
+function inputDecimal() {
+  if (currentValue === "Error" || shouldResetDisplay) {
+    currentValue = "0.";
+    shouldResetDisplay = false;
+  } else if (!currentValue.includes(".")) {
+    currentValue += ".";
   }
   updateDisplay();
 }
 
-function clearAll() {
-  expression = "";
-  justEvaluated = false;
-  updateDisplay();
-}
+function chooseOperator(nextOperator) {
+  if (currentValue === "Error") return;
 
-function backspace() {
-  expression = expression.slice(0, -1);
-  justEvaluated = false;
-  updateDisplay();
-}
+  if (operator && !shouldResetDisplay) {
+    calculate();
+  }
 
-function addPercent() {
-  if (!expression) return;
-  if (/\d$/.test(expression)) expression += "/100";
+  previousValue = currentValue;
+  operator = nextOperator;
+  shouldResetDisplay = true;
   updateDisplay();
 }
 
 function calculate() {
-  if (!expression) return;
+  if (operator === null || previousValue === null || currentValue === "Error") return;
 
-  try {
-    const result = evaluateExpression(expression);
-    if (!Number.isFinite(result)) throw new Error("Hasil tidak valid");
+  const first = Number(previousValue);
+  const second = Number(currentValue);
+  let result;
 
-    const formatted = Number.parseFloat(result.toPrecision(12)).toString();
-    expressionDisplay.textContent = expression.replaceAll("*", "×").replaceAll("/", "÷") + " =";
-    expression = formatted;
-    display.textContent = formatted;
-    justEvaluated = true;
-  } catch {
-    display.textContent = "Error";
-    expressionDisplay.textContent = "Periksa kembali perhitungan";
-    expression = "";
-    justEvaluated = true;
+  switch (operator) {
+    case "+": result = first + second; break;
+    case "−": result = first - second; break;
+    case "×": result = first * second; break;
+    case "÷":
+      if (second === 0) {
+        currentValue = "Error";
+        previousValue = null;
+        operator = null;
+        shouldResetDisplay = true;
+        updateDisplay();
+        return;
+      }
+      result = first / second;
+      break;
+    default: return;
+  }
+
+  result = Number.parseFloat(result.toPrecision(12));
+  const expression = `${formatNumber(previousValue)} ${operator} ${formatNumber(currentValue)} =`;
+  currentValue = String(result);
+  previousValue = null;
+  operator = null;
+  shouldResetDisplay = true;
+  updateDisplay();
+  previousDisplay.textContent = expression;
+}
+
+function clearAll() {
+  currentValue = "0";
+  previousValue = null;
+  operator = null;
+  shouldResetDisplay = false;
+  updateDisplay();
+}
+
+function deleteLast() {
+  if (currentValue === "Error" || shouldResetDisplay) {
+    currentValue = "0";
+    shouldResetDisplay = false;
+  } else {
+    currentValue = currentValue.length > 1 ? currentValue.slice(0, -1) : "0";
+    if (currentValue === "-") currentValue = "0";
+  }
+  updateDisplay();
+}
+
+function convertPercent() {
+  if (currentValue !== "Error") {
+    currentValue = String(Number(currentValue) / 100);
+    updateDisplay();
   }
 }
 
-// Parser sederhana agar perhitungan tidak menggunakan eval().
-function evaluateExpression(input) {
-  const tokens = input.match(/\d*\.?\d+|[()+\-*/]/g);
-  if (!tokens || tokens.join("") !== input) throw new Error("Input tidak valid");
-
-  let position = 0;
-
-  function parseExpression() {
-    let value = parseTerm();
-    while (tokens[position] === "+" || tokens[position] === "-") {
-      const operator = tokens[position++];
-      const next = parseTerm();
-      value = operator === "+" ? value + next : value - next;
-    }
-    return value;
-  }
-
-  function parseTerm() {
-    let value = parseFactor();
-    while (tokens[position] === "*" || tokens[position] === "/") {
-      const operator = tokens[position++];
-      const next = parseFactor();
-      if (operator === "/" && next === 0) throw new Error("Tidak bisa dibagi nol");
-      value = operator === "*" ? value * next : value / next;
-    }
-    return value;
-  }
-
-  function parseFactor() {
-    if (tokens[position] === "+") {
-      position++;
-      return parseFactor();
-    }
-    if (tokens[position] === "-") {
-      position++;
-      return -parseFactor();
-    }
-    if (tokens[position] === "(") {
-      position++;
-      const value = parseExpression();
-      if (tokens[position] !== ")") throw new Error("Kurung tidak sesuai");
-      position++;
-      return value;
-    }
-    const token = tokens[position++];
-    if (!token || !/^\d*\.?\d+$/.test(token)) throw new Error("Angka tidak valid");
-    return Number(token);
-  }
-
-  const result = parseExpression();
-  if (position !== tokens.length) throw new Error("Ekspresi tidak valid");
-  return result;
-}
-
-keypad.addEventListener("click", (event) => {
+document.querySelector(".keys").addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
 
-  const action = button.dataset.action;
-  const value = button.dataset.value;
-
-  if (action === "clear") clearAll();
-  else if (action === "backspace") backspace();
-  else if (action === "percent") addPercent();
-  else if (action === "decimal") addDecimal();
-  else if (action === "equals") calculate();
-  else if (value !== undefined) addValue(value);
+  if (button.dataset.number !== undefined) {
+    inputNumber(button.dataset.number);
+  } else if (button.dataset.operator) {
+    chooseOperator(button.dataset.operator);
+  } else {
+    switch (button.dataset.action) {
+      case "clear": clearAll(); break;
+      case "delete": deleteLast(); break;
+      case "decimal": inputDecimal(); break;
+      case "percent": convertPercent(); break;
+      case "equals": calculate(); break;
+    }
+  }
 });
 
-document.addEventListener("keydown", (event) => {
-  if (/^\d$/.test(event.key)) addValue(event.key);
-  else if (["+", "-", "*", "/"].includes(event.key)) addValue(event.key);
-  else if (event.key === ".") addDecimal();
-  else if (event.key === "Enter" || event.key === "=") {
+document.addEventListener("keydown", event => {
+  if (/^[0-9]$/.test(event.key)) inputNumber(event.key);
+  else if (event.key === ".") inputDecimal();
+  else if (event.key === "+") chooseOperator("+");
+  else if (event.key === "-") chooseOperator("−");
+  else if (event.key === "*") chooseOperator("×");
+  else if (event.key === "/") {
+    event.preventDefault();
+    chooseOperator("÷");
+  } else if (event.key === "Enter" || event.key === "=") {
     event.preventDefault();
     calculate();
-  } else if (event.key === "Backspace") backspace();
-  else if (event.key === "Escape") clearAll();
-  else if (event.key === "%") addPercent();
+  } else if (event.key === "Backspace") {
+    event.preventDefault();
+    deleteLast();
+  } else if (event.key === "Escape") clearAll();
+  else if (event.key === "%") convertPercent();
 });
 
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("light-theme");
+function setTheme(theme) {
+  const isLight = theme === "light";
+  document.body.classList.toggle("light", isLight);
+
+  ["darkTheme", "darkThemeMini"].forEach(id => {
+    document.getElementById(id).classList.toggle("active", !isLight);
+  });
+  ["lightTheme", "lightThemeMini"].forEach(id => {
+    document.getElementById(id).classList.toggle("active", isLight);
+  });
+}
+
+["darkTheme", "darkThemeMini"].forEach(id => {
+  document.getElementById(id).addEventListener("click", () => setTheme("dark"));
 });
+["lightTheme", "lightThemeMini"].forEach(id => {
+  document.getElementById(id).addEventListener("click", () => setTheme("light"));
+});
+
+updateDisplay();

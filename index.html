@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="fiKalku adalah kalkulator web modern untuk perhitungan sehari-hari.">
+  <meta name="description" content="fiKalku - kalkulator web modern untuk perhitungan sehari-hari.">
   <title>fiKalku — Kalkulator Modern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -14,37 +17,50 @@
     <span class="glow glow-two"></span>
     <span class="light-trail trail-one"></span>
     <span class="light-trail trail-two"></span>
-    <span class="orbit-square square-one"></span>
-    <span class="orbit-square square-two"></span>
+    <span class="light-trail trail-three"></span>
+    <span class="floating-square square-one"></span>
+    <span class="floating-square square-two"></span>
+    <span class="floating-square square-three"></span>
+    <span class="floating-square square-four"></span>
+    <span class="spark spark-one"></span>
+    <span class="spark spark-two"></span>
+    <span class="spark spark-three"></span>
+    <span class="spark spark-four"></span>
   </div>
 
-  <main class="page-shell" id="beranda">
-    <header class="navbar">
-      <a class="brand" href="#beranda" aria-label="fiKalku Beranda">
-        <span class="brand-mark">◇</span>
-        <span>fiKalku</span>
+  <header class="site-header">
+    <a class="brand" href="#beranda" aria-label="fiKalku - Beranda">
+      <span class="brand-mark">◇</span>
+      <span>fiKalku</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a class="nav-link active" href="#beranda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Beranda
       </a>
+      <a class="nav-link" href="#fitur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.9Z" transform="translate(-1 -1)"/></svg>
+        Fitur
+      </a>
+      <a class="nav-link" href="#tentang">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        Tentang
+      </a>
+    </nav>
 
-      <nav class="nav-links" aria-label="Navigasi utama">
-        <a class="nav-link active" href="#beranda"><span class="nav-icon">⌂</span> Beranda</a>
-        <a class="nav-link" href="#fitur"><span class="nav-icon">⚙</span> Fitur</a>
-        <a class="nav-link" href="#tentang"><span class="nav-icon">ⓘ</span> Tentang</a>
-      </nav>
+    <div class="theme-toggle" aria-label="Pilih tema">
+      <button id="darkTheme" class="theme-button active" type="button" aria-label="Tema gelap" title="Tema gelap">☾</button>
+      <button id="lightTheme" class="theme-button" type="button" aria-label="Tema terang" title="Tema terang">☼</button>
+    </div>
+  </header>
 
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema">
-        <span class="theme-moon">☾</span>
-        <span class="theme-sun">☼</span>
-      </button>
-    </header>
-
-    <section class="hero">
+  <main>
+    <section class="hero section-wrap" id="beranda">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-icon">ϟ</span> SMART CALCULATOR</div>
+        <div class="eyebrow"><span>ϟ</span> SMART CALCULATOR</div>
         <h1>Hitung lebih mudah.<br><span>Setiap saat.</span></h1>
-        <p class="hero-description">
-          Kalkulator modern untuk kebutuhan perhitungan sehari-hari.
-          Praktis digunakan kapan saja dengan tampilan yang sederhana.
-        </p>
+        <p class="hero-description">Kalkulator modern untuk kebutuhan<br class="desktop-break"> perhitungan sehari-hari.</p>
 
         <div class="quick-benefits">
           <div class="benefit">
@@ -52,92 +68,98 @@
             <span>Cepat</span>
           </div>
           <div class="benefit">
-            <span class="benefit-icon">⬡</span>
+            <span class="benefit-icon shield-icon">⬡</span>
             <span>Akurat</span>
           </div>
           <div class="benefit">
-            <span class="benefit-icon">◉</span>
+            <span class="benefit-icon palette-icon">●</span>
             <span>Dark &amp; Light</span>
           </div>
         </div>
       </div>
 
-      <section class="calculator-card" aria-label="Kalkulator">
+      <section class="calculator" aria-label="Kalkulator fiKalku">
         <div class="calculator-heading">
           <div class="calculator-title">
-            <span class="calculator-icon">▦</span>
-            <h2>Kalkulator</h2>
+            <span class="calculator-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6h8v3H8zm.5 6h1m4 0h1m-6 3h1m4 0h1m-6 3h1m4 0h1"/></svg>
+            </span>
+            <span>Kalkulator</span>
           </div>
-          <span class="calculator-status">LUXURY EDITION</span>
+          <div class="mini-theme">
+            <button id="darkThemeMini" class="mini-theme-button active" type="button" aria-label="Tema gelap">☾</button>
+            <button id="lightThemeMini" class="mini-theme-button" type="button" aria-label="Tema terang">☼</button>
+          </div>
         </div>
 
         <div class="display" aria-live="polite">
-          <div class="expression" id="expression"></div>
-          <div class="display-value" id="display">0</div>
+          <div class="previous" id="previous"></div>
+          <div class="current" id="current">0</div>
         </div>
 
-        <div class="keypad" id="keypad">
-          <button class="key utility" data-action="clear">AC</button>
-          <button class="key utility" data-action="backspace" aria-label="Hapus angka terakhir">⌫</button>
-          <button class="key utility" data-action="percent">%</button>
-          <button class="key operator" data-value="/">÷</button>
+        <div class="keys">
+          <button class="key utility" data-action="clear" type="button">AC</button>
+          <button class="key utility" data-action="delete" type="button" aria-label="Hapus satu angka">⌫</button>
+          <button class="key utility" data-action="percent" type="button">%</button>
+          <button class="key operator" data-operator="÷" type="button">÷</button>
 
-          <button class="key" data-value="7">7</button>
-          <button class="key" data-value="8">8</button>
-          <button class="key" data-value="9">9</button>
-          <button class="key operator" data-value="*">×</button>
+          <button class="key" data-number="7" type="button">7</button>
+          <button class="key" data-number="8" type="button">8</button>
+          <button class="key" data-number="9" type="button">9</button>
+          <button class="key operator" data-operator="×" type="button">×</button>
 
-          <button class="key" data-value="4">4</button>
-          <button class="key" data-value="5">5</button>
-          <button class="key" data-value="6">6</button>
-          <button class="key operator" data-value="-">−</button>
+          <button class="key" data-number="4" type="button">4</button>
+          <button class="key" data-number="5" type="button">5</button>
+          <button class="key" data-number="6" type="button">6</button>
+          <button class="key operator" data-operator="−" type="button">−</button>
 
-          <button class="key" data-value="1">1</button>
-          <button class="key" data-value="2">2</button>
-          <button class="key" data-value="3">3</button>
-          <button class="key operator" data-value="+">+</button>
+          <button class="key" data-number="1" type="button">1</button>
+          <button class="key" data-number="2" type="button">2</button>
+          <button class="key" data-number="3" type="button">3</button>
+          <button class="key operator" data-operator="+" type="button">+</button>
 
-          <button class="key zero" data-value="0">0</button>
-          <button class="key" data-action="decimal">.</button>
-          <button class="key equals" data-action="equals">=</button>
+          <button class="key zero" data-number="0" type="button">0</button>
+          <button class="key" data-action="decimal" type="button">.</button>
+          <button class="key equals" data-action="equals" type="button">=</button>
         </div>
-        <p class="calculator-hint">Bisa digunakan dengan keyboard</p>
+        <p class="calculator-hint">LUXURY EDITION&nbsp; · &nbsp;Bisa digunakan dengan keyboard</p>
       </section>
     </section>
 
-    <section class="features-panel" id="fitur">
-      <div class="features-heading">
-        <span class="features-heading-icon">▥</span>
+    <section class="features section-wrap" id="fitur">
+      <div class="features-title">
+        <span class="features-title-icon">▥</span>
         <h2>Fitur fiKalku</h2>
       </div>
       <div class="feature-list">
         <article class="feature-item">
-          <span class="feature-icon">▦</span>
-          <div><span class="feature-number">01</span><h3>Perhitungan dasar</h3><p>Tambah, kurang, kali, bagi, dan persen.</p></div>
+          <span class="feature-icon calculator-feature">▦</span>
+          <div><span class="feature-number">01</span><h3>Perhitungan dasar</h3></div>
         </article>
         <article class="feature-item">
-          <span class="feature-icon">⌨</span>
-          <div><span class="feature-number">02</span><h3>Keyboard support</h3><p>Hitung lebih cepat melalui keyboard.</p></div>
+          <span class="feature-icon keyboard-feature">⌨</span>
+          <div><span class="feature-number">02</span><h3>Keyboard support</h3></div>
         </article>
         <article class="feature-item">
-          <span class="feature-icon">☼</span>
-          <div><span class="feature-number">03</span><h3>Dark &amp; Light</h3><p>Pilih tema sesuai kenyamananmu.</p></div>
+          <span class="feature-icon theme-feature">☼</span>
+          <div><span class="feature-number">03</span><h3>Dark &amp; Light</h3></div>
         </article>
       </div>
     </section>
 
-    <section class="about-strip" id="tentang">
-      <div>
-        <span class="about-label">TENTANG fiKALKU</span>
+    <section class="about section-wrap" id="tentang">
+      <div class="about-copy">
+        <p class="section-kicker">TENTANG fiKALKU</p>
         <h2>Perhitungan sederhana, pengalaman lebih nyaman.</h2>
       </div>
-      <p>fiKalku merupakan aplikasi kalkulator berbasis web yang dibuat menggunakan HTML, CSS, dan JavaScript.</p>
+      <div class="about-description">
+        <p>fiKalku merupakan aplikasi kalkulator berbasis web yang dibuat menggunakan HTML, CSS, dan JavaScript.</p>
+      </div>
     </section>
-
-    <footer class="footer">
-      <span>© 2026 fiKalku</span>
-      <span>Dibuat dengan HTML, CSS &amp; JavaScript</span>
-    </footer>
   </main>
+
+  <footer class="site-footer">
+    <p>© 2026 fiKalku · Dibuat dengan HTML, CSS &amp; JavaScript</p>
+  </footer>
 </body>
 </html>
